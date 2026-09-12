@@ -62,7 +62,7 @@ const partOne = (ranges, ids) => {
 const partTwo = (ranges) => {
     let sum = 0;
 
-    ranges.find(combinedRange => {
+    ranges.forEach(combinedRange => {
         sum += combinedRange.end - combinedRange.start + 1;
     });
 
