@@ -5,13 +5,15 @@ const input = getFileContentsAsString(fileName);
 
 const allMatch = (barCode, patternLength) => {
     for (let i = 0; i < patternLength; i++) {
-        const usedSet = new Set();
+        let foundChar = null;
         for (let j = i; j < barCode.length; j += patternLength) {
-            if (barCode.charAt(j) !== '?') {
-                usedSet.add(barCode.charAt(j));
-                if (usedSet.size > 1) {
-                    return false;
-                }
+            const currentChar = barCode.charAt(j);
+            if (currentChar === '?') {
+                continue;
+            } else if (foundChar === null) {
+                foundChar = currentChar;
+            } else if (currentChar !== foundChar) {
+                return false;
             }
         }
     }
