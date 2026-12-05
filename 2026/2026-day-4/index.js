@@ -1,7 +1,7 @@
-import { getFileNameArgument, getFileContentsAsArrayOfStrings, getFileContentsAsString } from 'library';
+import { getFileNameArgument, getFileContentsAsString } from 'library';
 
 const fileName = getFileNameArgument();
-const input = getFileContentsAsArrayOfStrings(fileName);
+const input = getFileContentsAsString(fileName);
 
 const allMatch = (barCode, patternLength) => {
     for (let i = 0; i < patternLength; i++) {
@@ -29,7 +29,8 @@ const minInstructionLength = (barcode) => {
     return barcode.length;
 }
 
-const partOne = (barcodes) => {
+const partOne = (text) => {
+    const barcodes = text.split('\n');
     let count = 0;
     barcodes.forEach((barCode) => {
         count += minInstructionLength(barCode);
@@ -39,10 +40,9 @@ const partOne = (barcodes) => {
 }
 
 const partTwo = (text) => {
-    const barcode = text.replace(/(\r\n|\n|\r)/gm, "");
+    const barcode = text.replace(/(\n)/gm, "");
     return minInstructionLength(barcode);
 }
 
 console.log(`Part One: ${partOne(input)}`);
-let partTwoInput = getFileContentsAsString(fileName);
-console.log(`Part Two: ${partTwo(partTwoInput)}`);
+console.log(`Part Two: ${partTwo(input)}`);
