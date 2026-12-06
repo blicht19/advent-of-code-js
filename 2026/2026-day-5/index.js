@@ -49,5 +49,28 @@ const partOne = (buttons) => {
     return Array.from(visited.values()).reduce((prev, current) => prev + current, 0);
 }
 
+const partTwo = (buttons) => {
+    const visited = new Set();
+
+    const visit = (button, value) => {
+        const nextValue = pressButton(button, value);
+        if (visited.has(nextValue) || nextValue > 9999) {
+            return;
+        }
+
+        visited.add(nextValue);
+
+        buttons.forEach((nexButton) => {
+            visit(nexButton, nextValue);
+        });
+    }
+
+    buttons.forEach((button) => {
+        visit(button, 0);
+    });
+
+    return Array.from(visited).reduce((accumulator, value) => accumulator + value, 0);
+}
+
 console.log(`Part One: ${partOne(input)}`);
 console.log(`Part Two: ${partTwo(input)}`);
