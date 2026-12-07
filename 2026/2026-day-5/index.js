@@ -26,26 +26,21 @@ const pressButton = (button, currentVal) => {
 const setSum = (set) => Array.from(set.values()).reduce((prev, current) => prev + current, 0);
 
 const partOne = (buttons) => {
-    const pressButtonSequence = (buttons) => {
-        let value = 0;
-        buttons.forEach((button) => {
-            value = pressButton(button, value);
-        });
+    const visited = new Set([0]);
+    const visit = (button, value, depth) => {
+        visited.add(value);
+        if (depth > 2) {
+            return;
+        }
 
-        return value;
+        const newValue = pressButton(button, value);
+        buttons.forEach((button) => {
+            visit(button, newValue, depth + 1);
+        });
     }
 
-    const visited = new Set([0]);
-
-    buttons.forEach((firstButton) => {
-        visited.add(pressButtonSequence([firstButton]));
-        buttons.forEach((secondButton) => {
-            visited.add(pressButtonSequence([firstButton, secondButton]));
-
-            buttons.forEach((thirdButton) => {
-                visited.add(pressButtonSequence([firstButton, secondButton, thirdButton]));
-            });
-        });
+    buttons.forEach((button) => {
+        visit(button, 0, 0);
     });
 
     return setSum(visited);

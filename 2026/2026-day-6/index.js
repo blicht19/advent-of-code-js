@@ -73,7 +73,7 @@ const partTwo = (grid) => {
         ([x, y]) => [-x, y],
         ([x, y]) => [-y, -x],
         ([x, y]) => [x, -y],
-    ]
+    ];
 
     const calcOffsets = (expected, actual) => {
         return [expected[0] - actual[0], expected[1] - actual[1]];
