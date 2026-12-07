@@ -23,18 +23,20 @@ const pressButton = (button, currentVal) => {
     }
 }
 
-const pressButtonSequence = (buttons) => {
-    let value = 0;
-    buttons.forEach((button) => {
-        value = pressButton(button, value);
-    });
-
-    return value;
-}
-
+const setSum = (set) => Array.from(set.values()).reduce((prev, current) => prev + current, 0);
 
 const partOne = (buttons) => {
+    const pressButtonSequence = (buttons) => {
+        let value = 0;
+        buttons.forEach((button) => {
+            value = pressButton(button, value);
+        });
+
+        return value;
+    }
+
     const visited = new Set([0]);
+
     buttons.forEach((firstButton) => {
         visited.add(pressButtonSequence([firstButton]));
         buttons.forEach((secondButton) => {
@@ -42,11 +44,11 @@ const partOne = (buttons) => {
 
             buttons.forEach((thirdButton) => {
                 visited.add(pressButtonSequence([firstButton, secondButton, thirdButton]));
-            })
-        })
-    })
+            });
+        });
+    });
 
-    return Array.from(visited.values()).reduce((prev, current) => prev + current, 0);
+    return setSum(visited);
 }
 
 const partTwo = (buttons) => {
@@ -69,7 +71,7 @@ const partTwo = (buttons) => {
         visit(button, 0);
     });
 
-    return Array.from(visited).reduce((accumulator, value) => accumulator + value, 0);
+    return setSum(visited);
 }
 
 console.log(`Part One: ${partOne(input)}`);
