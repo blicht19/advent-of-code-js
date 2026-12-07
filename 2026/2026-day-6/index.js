@@ -1,117 +1,106 @@
 import { getFileContentsAsArrayOfStrings, getFileNameArgument } from 'library';
 
 const fileName = getFileNameArgument();
-const input = getFileContentsAsArrayOfStrings(fileName).map((line) => {
-    const [light, connectionList] = line.split('-');
-    const connections = connectionList.split(',');
 
-    return { light, connections }
+const gridMap = new Map();
+getFileContentsAsArrayOfStrings(fileName).forEach((line) => {
+    const [light, connections] = line.split('-');
+    const connectionList = connections.split(',');
+
+    connectionList.forEach((connection) => {
+        const aNode = gridMap.getOrInsert(light, new Set());
+        const bNode = gridMap.getOrInsert(connection, new Set());
+        aNode.add(connection);
+        bNode.add(light);
+    });
 });
 
-const partOne = (manual) => {
-    const grid = new Map();
+const placedKeys = new Set();
+const sideLength = Math.sqrt(gridMap.size);
+const lightGrid = Array.from({ length: sideLength }, () => new Array(sideLength));
 
-    const addConnection = (a, b) => {
-        const aNode = grid.getOrInsert(a, new Set());
-        const bNode = grid.getOrInsert(b, new Set());
-        aNode.add(b);
-        bNode.add(a);
-    }
+const corner = gridMap.keys().find(key => gridMap.get(key).size === 2);
+placedKeys.add(corner);
+lightGrid[0][0] = corner;
 
-    manual.forEach(({ light, connections }) => {
-        connections.forEach((connection) => {
-            addConnection(light, connection);
-        });
-    });
+const edge = Array.from(gridMap.get(corner)).at(0);
+placedKeys.add(edge);
+lightGrid[0][1] = edge;
 
-    while (grid.size > 1) {
-        const edges = Array.from(grid.entries()).filter(([_, connected]) => connected.size < 4);
-        edges.forEach((edge) => {
-            edge[1].forEach((connected) => {
-                grid.get(connected)?.delete(edge[0]);
-            });
-
-            grid.delete(edge[0]);
-        })
-    }
-
-
-    return Array.from(grid.keys())[0];
+for (let x = 2; x < sideLength; x++) {
+    const previous = lightGrid[0][x - 1];
+    const neighbors = Array.from(gridMap.get(previous));
+    const next = neighbors.find(key => gridMap.get(key).size !== 4 && !placedKeys.has(key));
+    placedKeys.add(next);
+    lightGrid[0][x] = next;
 }
 
-const partTwo = (manual) => {
-    const gridMap = new Map();
-
-    const addConnection = (a, b) => {
-        const aNode = gridMap.getOrInsert(a, new Set());
-        const bNode = gridMap.getOrInsert(b, new Set());
-        aNode.add(b);
-        bNode.add(a);
+for (let y = 1; y < sideLength; y++) {
+    for (let x = 0; x < sideLength; x++) {
+        const neighbor = lightGrid[y - 1][x];
+        const neighbors = Array.from(gridMap.get(neighbor));
+        const next = neighbors.find((key) => !placedKeys.has(key));
+        placedKeys.add(next);
+        lightGrid[y][x] = next;
     }
-
-    manual.forEach(({ light, connections }) => {
-        connections.forEach((connection) => {
-            addConnection(light, connection);
-        });
-    });
-
-    const manhattanDistance = (a, b) => {
-        const queue = [{ key: a, distance: 0 }];
-        const visited = new Set();
-
-        while (queue.length) {
-            const { key, distance } = queue.shift();
-            if (key === b) {
-                return distance;
-            }
-
-            if (!visited.has(key)) {
-                visited.add(key);
-
-                gridMap.get(key).forEach((neighbor) => {
-                    queue.push({ key: neighbor, distance: 1 + distance });
-                })
-            }
-        }
-    }
-
-    const possibleCoordinates = (start, distance) => {
-        const coordinates = [];
-        const [x, y] = start;
-
-
-        coordinates.push([x, y + distance]);
-        coordinates.push([x, y - distance]);
-        coordinates.push([x + distance, y]);
-        coordinates.push([x - distance, y]);
-        for (let i = 1; i < distance; i++) {
-            const yDistance = distance - i;
-            coordinates.push([x + i, y + yDistance]);
-            coordinates.push([x + i, y - yDistance]);
-            coordinates.push([x - i, y + yDistance]);
-            coordinates.push([x - i, y - yDistance]);
-        }
-
-        return coordinates;
-    }
-
-    const idToFind = '2026';
-    const coordinateOne = [47, 30];
-    const coordinateTwo = [29, 59];
-    const coordinateThree = [56, 35];
-
-    const possibleCoordinatesOne = new Set(possibleCoordinates(coordinateOne, manhattanDistance('1', idToFind)).map((coordinate) => JSON.stringify(coordinate)));
-    const possibleCoordinatesTwo = new Set(possibleCoordinates(coordinateTwo, manhattanDistance('2', idToFind)).map((coordinate) => JSON.stringify(coordinate)));
-    const possibleCoordinatesThree = new Set(possibleCoordinates(coordinateThree, manhattanDistance('3', idToFind)).map((coordinate) => JSON.stringify(coordinate)));
-
-    const intersection = possibleCoordinatesOne.intersection(possibleCoordinatesTwo).intersection(possibleCoordinatesThree);
-    const possible = Array.from(intersection).map((coord) => {
-        const [x, y] = JSON.parse(coord);
-        return `${x},${y}`;
-    });
-
-    return possible.join(' ');
 }
 
-console.log(`Part One: ${partOne(input)}`);
-console.log(`Part Two: ${partTwo(input)}`);
+const partOne = (grid) => {
+    const midpoint = Math.floor(sideLength / 2);
+
+    return grid[midpoint][midpoint];
+}
+
+const partTwo = (grid) => {
+    const find = (key) => {
+        for (let x = 0; x < sideLength; x++) {
+            for (let y = 0; y < sideLength; y++) {
+                if (grid[x][y] === key) {
+                    return [x, y];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    const transformations = [
+        ([x, y]) => [x, y],
+        ([x, y]) => [-y, x],
+        ([x, y]) => [-x, -y],
+        ([x, y]) => [y, -x],
+        ([x, y]) => [y, x],
+        ([x, y]) => [-x, y],
+        ([x, y]) => [-y, -x],
+        ([x, y]) => [x, -y],
+    ]
+
+    const calcOffsets = (expected, actual) => {
+        return [expected[0] - actual[0], expected[1] - actual[1]];
+    }
+
+    const oneExpectedCoordinates = [47, 30];
+    const twoExpectedCoordinates = [29, 59];
+    const keyToFind = '2026';
+
+    const oneCoordinates = find('1');
+    const twoCoordinates = find('2');
+    const keyCoordinates = find(keyToFind);
+
+    for (const transform of transformations) {
+        const oneTransformed = transform(oneCoordinates);
+        const twoTransformed = transform(twoCoordinates);
+
+        const oneOffsets = calcOffsets(oneExpectedCoordinates, oneTransformed);
+        const twoOffsets = calcOffsets(twoExpectedCoordinates, twoTransformed);
+        if (oneOffsets[0] !== twoOffsets[0] || oneOffsets[1] !== twoOffsets[1]) {
+            continue;
+        }
+
+        const keyTranformed = transform(keyCoordinates);
+        return `${keyTranformed[0] + oneOffsets[0]},${keyTranformed[1] + oneOffsets[1]}`;
+    }
+}
+
+console.log(`Part One: ${partOne(lightGrid)}`);
+console.log(`Part Two: ${partTwo(lightGrid)}`);
